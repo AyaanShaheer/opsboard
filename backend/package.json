@@ -1,0 +1,27 @@
+{
+  "name": "opsboard-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpsBoard API - Express 5 + PostgreSQL backend for the Cloud & DevOps Sprint Command Center",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "db:migrate": "node src/db/cli.js migrate",
+    "db:seed": "node src/db/cli.js seed",
+    "db:reset": "node src/db/cli.js reset"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  }
+}

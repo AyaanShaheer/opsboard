@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Apply everything with:  kubectl apply -k deploy/k8s
+# Tear down with:         kubectl delete -k deploy/k8s
+namespace: opsboard
+
+resources:
+  - namespace.yaml
+  - secret.yaml
+  - postgres.yaml
+  - backend.yaml
+  - frontend.yaml
+  - ingress.yaml
+  - hpa.yaml
+
+# To point the Deployments at a registry (ECR, GHCR, Docker Hub) without editing the
+# YAML, uncomment and set your images, or run:
+#   kustomize edit set image opsboard-api:local=<registry>/opsboard-api:1.0.0 opsboard-web:local=<registry>/opsboard-web:1.0.0
+# images:
+#   - name: opsboard-api
+#     newName: <registry>/opsboard-api
+#     newTag: "1.0.0"
+#   - name: opsboard-web
+#     newName: <registry>/opsboard-web
+#     newTag: "1.0.0"
