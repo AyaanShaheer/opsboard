@@ -21,6 +21,8 @@ A production-grade, three-tier delivery workspace that unifies sprint planning, 
 
 </div>
 
+> **Hands-on lab starter.** The application code on this branch is complete and runs locally (`backend/` + `frontend/`). The delivery artifacts — `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx/`, `docker-compose.yml`, root `.env.example`, `.github/workflows/ci.yml` and `deploy/k8s/` — are intentionally absent so they can be built from scratch. The sections below describe the target architecture and the contracts your implementation must satisfy; links to those files start working as you create them.
+
 ![OpsBoard overview dashboard](docs/screenshots/overview.png)
 
 ---
