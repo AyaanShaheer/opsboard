@@ -1,0 +1,78 @@
+config:
+  nodeEnv: "production"
+  port: 4000
+  postgresDb: "opsboard"
+  dbPoolMax: 10
+  dbConnectRetries: 30
+  dbConnectDelayMs: 2000
+  autoMigrate: true
+  autoSeed: true
+  logLevel: "info"
+  trustProxy: "1"
+  appRegion: "aws-kind-lab"
+  apiUpstream: "http://backend-svc:4000"
+
+secret:
+  postgresUser: "opsboard"
+  postgresPassword: "opsboard_k8s_password"
+
+postgres:
+  image:
+    repository: postgres
+    tag: "17-alpine"
+    pullPolicy: IfNotPresent
+  servicePort: 5432
+  persistence:
+    size: 2Gi
+    storageClassName: "standard"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+backend:
+  replicaCount: 2
+  image:
+    repository: opsboard-api
+    tag: "local"
+    pullPolicy: IfNotPresent
+  servicePort: 4000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: opsboard-web
+    tag: "local"
+    pullPolicy: IfNotPresent
+  servicePort: 80
+  containerPort: 8080
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+ingress:
+  enabled: true
+  className: "traefik"
+  host: ""
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  cpuTargetUtilization: 50

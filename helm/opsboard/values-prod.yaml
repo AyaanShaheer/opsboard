@@ -1,0 +1,16 @@
+config:
+  appRegion: "aws-eks-prod"
+  autoSeed: false
+
+postgres:
+  persistence:
+    size: 20Gi
+    storageClassName: "gp3"
+
+ingress:
+  host: "opsboard.example.com"
+
+hpa:
+  minReplicas: 3
+  maxReplicas: 10
+  cpuTargetUtilization: 60

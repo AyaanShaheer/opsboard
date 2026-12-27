@@ -1,0 +1,6 @@
+apiVersion: v2
+name: opsboard
+description: 3-tier OpsBoard engineering tracker (React + Node/Express + PostgreSQL)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

@@ -1,0 +1,71 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-opsboard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opsboard_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-opsboard}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-opsboard} -d ${POSTGRES_DB:-opsboard}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - opsboard-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: opsboard-api:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://${POSTGRES_USER:-opsboard}:${POSTGRES_PASSWORD:-opsboard_dev_password}@db:5432/${POSTGRES_DB:-opsboard}
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-30}
+      DB_CONNECT_DELAY_MS: ${DB_CONNECT_DELAY_MS:-2000}
+      AUTO_MIGRATE: ${AUTO_MIGRATE:-true}
+      AUTO_SEED: ${AUTO_SEED:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TRUST_PROXY: "1"
+      APP_REGION: ${APP_REGION:-ec2-docker-compose}
+    ports:
+      - "127.0.0.1:${API_PORT:-4000}:4000"
+    networks:
+      - opsboard-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    image: opsboard-web:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      API_UPSTREAM: http://backend:4000
+      NGINX_ENVSUBST_FILTER: API_UPSTREAM
+    ports:
+      - "${WEB_PORT:-3000}:8080"
+    networks:
+      - opsboard-net
+
+volumes:
+  pgdata:
+
+networks:
+  opsboard-net:
+    driver: bridge
+

@@ -1,0 +1,130 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: backend
+    {{- include "opsboard.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.hpa.enabled }}
+  replicas: {{ .Values.backend.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+      annotations:
+        # Triggers automatic rolling restart whenever ConfigMap data changes
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.config.port }}
+              name: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: NODE_ENV
+            - name: PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: PORT
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: opsboard-secret
+                  key: DATABASE_URL
+            - name: DB_POOL_MAX
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: DB_POOL_MAX
+            - name: DB_CONNECT_RETRIES
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: DB_CONNECT_RETRIES
+            - name: DB_CONNECT_DELAY_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: DB_CONNECT_DELAY_MS
+            - name: AUTO_MIGRATE
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: AUTO_MIGRATE
+            - name: AUTO_SEED
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: AUTO_SEED
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: LOG_LEVEL
+            - name: TRUST_PROXY
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: TRUST_PROXY
+            - name: APP_REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: opsboard-config
+                  key: APP_REGION
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: {{ .Values.config.port }}
+            periodSeconds: 3
+            failureThreshold: 25
+          readinessProbe:
+            httpGet:
+              path: /api/ready
+              port: {{ .Values.config.port }}
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: {{ .Values.config.port }}
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-svc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "opsboard.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: {{ .Values.backend.servicePort }}
+      targetPort: {{ .Values.config.port }}

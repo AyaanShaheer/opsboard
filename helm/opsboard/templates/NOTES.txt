@@ -1,0 +1,9 @@
+OpsBoard release "{{ .Release.Name }}" deployed to namespace "{{ .Release.Namespace }}".
+
+{{- if .Values.ingress.enabled }}
+  URL: http://{{ default "<EC2-PUBLIC-IP>" .Values.ingress.host }}/
+{{- end }}
+  API Health: curl -s http://127.0.0.1/api/health
+  Pod Meta:   curl -s http://127.0.0.1/api/meta
+  History:    helm history {{ .Release.Name }} -n {{ .Release.Namespace }}
+  Rollback:   helm rollback {{ .Release.Name }} 1 -n {{ .Release.Namespace }}
