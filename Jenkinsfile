@@ -56,8 +56,16 @@ pipeline {
 
     stage('Deploy to Kubernetes') {
       steps {
-        withCredentials([file(credentialsId: 'opsboard-kubeconfig', variable: 'KUBECONFIG')]) {
+        withCredentials([string(credentialsId: 'opsboard-kubeconfig-b64', variable: 'KUBECONFIG_B64')]) {
           sh '''
+            set +x
+            TMP_KC=$(mktemp)
+            trap 'rm -f "$TMP_KC"' EXIT
+            printf '%s' "$KUBECONFIG_B64" | base64 -d > "$TMP_KC"
+            chmod 600 "$TMP_KC"
+            export KUBECONFIG="$TMP_KC"
+            set -x
+
             rm -rf .deploy-tmp && mkdir -p .deploy-tmp
             cp k8s/0[1-7]-*.yaml .deploy-tmp/
 
@@ -73,8 +81,16 @@ pipeline {
 
     stage('Verify Rollout') {
       steps {
-        withCredentials([file(credentialsId: 'opsboard-kubeconfig', variable: 'KUBECONFIG')]) {
+        withCredentials([string(credentialsId: 'opsboard-kubeconfig-b64', variable: 'KUBECONFIG_B64')]) {
           sh '''
+            set +x
+            TMP_KC=$(mktemp)
+            trap 'rm -f "$TMP_KC"' EXIT
+            printf '%s' "$KUBECONFIG_B64" | base64 -d > "$TMP_KC"
+            chmod 600 "$TMP_KC"
+            export KUBECONFIG="$TMP_KC"
+            set -x
+
             kubectl rollout status deployment/postgres -n "$NAMESPACE" --timeout=120s
             kubectl rollout status deployment/backend  -n "$NAMESPACE" --timeout=120s
             kubectl rollout status deployment/frontend -n "$NAMESPACE" --timeout=120s
