@@ -190,7 +190,7 @@ opsboard/
 **Prerequisites:** Docker Engine 24+ with the Compose v2 plugin (Docker Desktop, or Docker on an EC2/Ubuntu host). No local Node.js or PostgreSQL installation is required.
 
 ```bash
-git clone https://github.com/<your-username>/opsboard.git
+git clone https://github.com/AyaanShaheer/opsboard.git
 cd opsboard
 
 # Optional: customise ports, passwords, log level or seed behaviour
